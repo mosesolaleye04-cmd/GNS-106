@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GNS 106 – Philosophy of Science | CBT Practice</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f4ef;
+    --accent: #2e5bff;
+    --accent2: #e8410a;
+    --gold: #c9a84c;
+    --correct: #1a7a4a;
+    --wrong: #c0392b;
+    --correct-bg: #e8f7ef;
+    --wrong-bg: #fdecea;
+    --card: #ffffff;
+    --border: #d8d4cc;
+    --muted: #7a7570;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ── WELCOME ── */
+  #welcome {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .brand-strip {
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+  }
+  .course-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: .35rem .9rem;
+    border-radius: 2px;
+    margin-bottom: 1.6rem;
+  }
+  .welcome-title {
+    font-family: 'Lora', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: .8rem;
+  }
+  .welcome-title em { font-style: italic; color: var(--gold); }
+  .welcome-sub {
+    font-size: 1rem;
+    color: #aaa8a0;
+    margin-bottom: 2.4rem;
+    line-height: 1.6;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-bottom: 2.8rem;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-n { font-size: 2.2rem; font-weight: 700; color: var(--gold); }
+  .stat-l { font-size: .75rem; color: #888; text-transform: uppercase; letter-spacing: .08em; }
+
+  .config-card {
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+    padding: 1.6rem;
+    margin-bottom: 1.6rem;
+    width: 100%;
+    max-width: 700px;
+  }
+  .config-card h3 {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .config-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: .8rem;
+  }
+  .config-row:last-child { margin-bottom: 0; }
+  .config-row label {
+    font-size: .9rem;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    cursor: pointer;
+  }
+  .config-row input[type=radio],
+  .config-row input[type=checkbox] { accent-color: var(--gold); cursor: pointer; }
+  select, input[type=number] {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    color: var(--paper);
+    border-radius: 6px;
+    padding: .4rem .7rem;
+    font-family: inherit;
+    font-size: .9rem;
+  }
+
+  .btn-start {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 1rem 3rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: .03em;
+    transition: background .2s, transform .1s;
+    margin-top: .5rem;
+  }
+  .btn-start:hover { background: #1a48e0; transform: translateY(-1px); }
+
+  /* ── QUIZ HEADER ── */
+  #quiz { background: var(--paper); }
+  .quiz-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    color: var(--paper);
+    padding: .9rem 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .quiz-header-left { font-size: .85rem; color: #aaa; }
+  .quiz-header-left strong { color: #fff; }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,.15);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar { height: 100%; background: var(--gold); border-radius: 3px; transition: width .3s; }
+  .timer-badge {
+    background: rgba(255,255,255,.1);
+    border-radius: 6px;
+    padding: .3rem .75rem;
+    font-size: .9rem;
+    font-weight: 700;
+    min-width: 60px;
+    text-align: center;
+    transition: background .3s;
+  }
+  .timer-badge.warning { background: var(--accent2); }
+
+  /* ── QUESTION CARD ── */
+  .quiz-body {
+    flex: 1;
+    padding: 2rem 1.2rem 4rem;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .q-meta {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: .6rem;
+  }
+  .q-text {
+    font-family: 'Lora', serif;
+    font-size: 1.18rem;
+    line-height: 1.65;
+    margin-bottom: 1.6rem;
+    color: var(--ink);
+  }
+  .options { display: flex; flex-direction: column; gap: .75rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .95rem 1.1rem;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: .97rem;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: #f0f4ff; }
+  .option-btn .opt-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .78rem;
+    font-weight: 700;
+    margin-top: .05rem;
+    transition: background .15s, border-color .15s;
+  }
+  .option-btn.selected { border-color: var(--accent); background: #eef2ff; }
+  .option-btn.selected .opt-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .option-btn.correct { border-color: var(--correct); background: var(--correct-bg); }
+  .option-btn.correct .opt-letter { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .option-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .option-btn.wrong .opt-letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-size: .92rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct-fb { background: var(--correct-bg); color: var(--correct); border-left: 4px solid var(--correct); }
+  .feedback-box.wrong-fb { background: var(--wrong-bg); color: var(--wrong); border-left: 4px solid var(--wrong); }
+
+  .quiz-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+  }
+  .btn-nav {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: .75rem 1.8rem;
+    font-family: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .btn-nav:disabled { opacity: .3; cursor: default; }
+  .btn-nav.secondary { background: transparent; color: var(--ink); border: 2px solid var(--border); }
+  .btn-nav.danger { background: var(--accent2); }
+
+  /* ── RESULTS ── */
+  #results {
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .results-inner { max-width: 640px; width: 100%; text-align: center; }
+  .score-ring {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) var(--pct, 0%), rgba(255,255,255,.1) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.6rem;
+    position: relative;
+  }
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .score-pct {
+    position: relative;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .results-grade {
+    font-family: 'Lora', serif;
+    font-size: 1.8rem;
+    font-style: italic;
+    margin-bottom: .4rem;
+  }
+  .results-msg { color: #aaa; font-size: .95rem; margin-bottom: 2rem; }
+  .results-stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .r-stat { background: rgba(255,255,255,.07); border-radius: 10px; padding: 1rem; }
+  .r-stat-n { font-size: 1.7rem; font-weight: 700; }
+  .r-stat-n.green { color: #4cda87; }
+  .r-stat-n.red { color: #ff6b5b; }
+  .r-stat-n.blue { color: #7bb7ff; }
+  .r-stat-l { font-size: .75rem; color: #888; margin-top: .2rem; }
+  .btn-restart {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 8px;
+    padding: .9rem 2.5rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: .8rem;
+  }
+  .btn-review {
+    background: transparent;
+    color: var(--paper);
+    border: 2px solid rgba(255,255,255,.25);
+    border-radius: 8px;
+    padding: .85rem 2rem;
+    font-family: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ── REVIEW ── */
+  #review { background: var(--paper); }
+  .review-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .review-header h2 { font-size: 1rem; }
+  .btn-back {
+    background: rgba(255,255,255,.12);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    padding: .4rem 1rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: .85rem;
+  }
+  .review-body { padding: 1.5rem 1.2rem; max-width: 780px; margin: 0 auto; }
+  .review-item { background: var(--card); border-radius: 10px; padding: 1.2rem; margin-bottom: 1rem; border-left: 4px solid var(--border); }
+  .review-item.r-correct { border-left-color: var(--correct); }
+  .review-item.r-wrong { border-left-color: var(--wrong); }
+  .review-q { font-family: 'Lora', serif; font-size: 1rem; margin-bottom: .8rem; line-height: 1.5; }
+  .review-ans { font-size: .88rem; margin-top: .3rem; }
+  .review-ans span { font-weight: 600; }
+
+  /* responsive */
+  @media (max-width: 500px) {
+    .stats-row { gap: 1.5rem; }
+    .results-stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     WELCOME SCREEN
+══════════════════════════════════════ -->
+<section id="welcome" class="screen active">
+  <div class="brand-strip">
+    <span class="course-badge">GNS 106 &nbsp;·&nbsp; Philosophy of Science</span>
+    <h1 class="welcome-title">CBT Practice<br><em>Master your exam.</em></h1>
+    <p class="welcome-sub">Questions drawn from past Q&A sets, mock tests, and course summaries.<br>Practice until you can't get it wrong.</p>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n" id="totalQCount">200</div><div class="stat-l">Questions</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Topics</div></div>
+      <div class="stat"><div class="stat-n">CBT</div><div class="stat-l">Mode</div></div>
+    </div>
+
+    <div class="config-card">
+      <h3>Quiz Settings</h3>
+      <div class="config-row">
+        <label>Number of questions:&nbsp;
+          <input type="number" id="numQ" value="40" min="10" max="200" style="width:70px">
+        </label>
+      </div>
+      <div class="config-row">
+        <label><input type="radio" name="timer" value="none" checked> No timer</label>
+        <label><input type="radio" name="timer" value="per"> Per question (30 s)</label>
+        <label><input type="radio" name="timer" value="total"> Total time (40 min)</label>
+      </div>
+      <div class="config-row">
+        <label><input type="checkbox" id="shuffleQ" checked> Shuffle questions</label>
+        <label><input type="checkbox" id="shuffleA" checked> Shuffle options</label>
+        <label><input type="checkbox" id="instantFb" checked> Instant feedback</label>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     QUIZ SCREEN
+══════════════════════════════════════ -->
+<section id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-left">Q <strong id="qNum">1</strong> / <span id="qTotal">40</span></div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="timer-badge" id="timerBadge" style="display:none">0:00</div>
+    <button class="btn-nav danger" onclick="confirmEnd()" style="padding:.4rem 1rem;font-size:.8rem;">End</button>
+  </div>
+
+  <div class="quiz-body">
+    <div class="q-meta" id="qMeta">Topic · Fill-in-the-Blank</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="quiz-nav">
+      <button class="btn-nav secondary" id="btnPrev" onclick="navigate(-1)">← Prev</button>
+      <button class="btn-nav" id="btnNext" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     RESULTS SCREEN
+══════════════════════════════════════ -->
+<section id="results" class="screen">
+  <div class="results-inner">
+    <div class="score-ring" id="scoreRing">
+      <div class="score-pct" id="scorePct">0%</div>
+    </div>
+    <div class="results-grade" id="resultsGrade">Well done!</div>
+    <div class="results-msg" id="resultsMsg"></div>
+    <div class="results-stats">
+      <div class="r-stat"><div class="r-stat-n green" id="rCorrect">0</div><div class="r-stat-l">Correct</div></div>
+      <div class="r-stat"><div class="r-stat-n red" id="rWrong">0</div><div class="r-stat-l">Wrong</div></div>
+      <div class="r-stat"><div class="r-stat-n blue" id="rSkipped">0</div><div class="r-stat-l">Skipped</div></div>
+    </div>
+    <button class="btn-restart" onclick="goWelcome()">Try Again</button>
+    <button class="btn-review" onclick="goReview()">Review Answers</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     REVIEW SCREEN
+══════════════════════════════════════ -->
+<section id="review" class="screen">
+  <div class="review-header">
+    <h2>Answer Review</h2>
+    <button class="btn-back" onclick="goResults()">← Back to Results</button>
+  </div>
+  <div class="review-body" id="reviewBody"></div>
+</section>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   QUESTION BANK  (200 questions)
+═══════════════════════════════════════════════════ */
+const QUESTIONS = [
+  // ─── SECTION A – Fill-in-the-blank (from Q&A PDF) ───
+  {q:"Which law declares that no proposition can be true and false at the same time?", o:["Law of Contradiction","Law of Identity","Law of Excluded Middle","Law of Non-Sequitur"], a:0, topic:"Logic"},
+  {q:"A fallacy occurs when one neglects the rule of inference called ___.", o:["Modus Ponens","Modus Tollens","Constructive Dilemma","Hypothetical Syllogism"], a:0, topic:"Logic"},
+  {q:"What is the Latin name for ignorance?", o:["Ignorantiam","Ad hominem","Ad baculum","Elenchi"], a:0, topic:"Fallacies"},
+  {q:"'Have you given up your wicked ways?' is an example of which fallacy?", o:["Complex Question","Hasty Generalisation","Appeal to Pity","Appeal to Force"], a:0, topic:"Fallacies"},
+  {q:"Which symbol represents negation in logic?", o:["Tilde (~)","Horseshoe (⊃)","Vel (∨)","Dot (·)"], a:0, topic:"Logic"},
+  {q:"The appraisal of an inductive argument is based on the degree of ___.", o:["Probability","Validity","Soundness","Certainty"], a:0, topic:"Logic"},
+  {q:"African philosophy of arts analyses the principles of ideal forms of African ___ and works of art.", o:["Beauty","Logic","Metaphysics","Ethics"], a:0, topic:"African Philosophy"},
+  {q:"Logic is defined as the ___ with which philosophy works.", o:["Instrument","Foundation","Branch","Method"], a:0, topic:"Logic"},
+  {q:"The oldest method of philosophising is known as ___.", o:["Socratic Method","Deductive Method","Analytic Method","Phenomenological Method"], a:0, topic:"Methods"},
+  {q:"Ethics is that branch of philosophy known as ___ philosophy.", o:["Moral","Social","Political","Natural"], a:0, topic:"Ethics"},
+  {q:"What does JTB stand for?", o:["Justified True Belief","Just True Being","Joint True Base","Justified Total Belief"], a:0, topic:"Epistemology"},
+  {q:"Which philosophical theory holds that all knowledge comes from experience?", o:["Empiricism","Rationalism","Idealism","Pragmatism"], a:0, topic:"Epistemology"},
+  {q:"To Democritus (460–370 BC), ___ is the highest goal.", o:["Delight","Wisdom","Virtue","Pleasure"], a:0, topic:"Ethics"},
+  {q:"The Latin word for education is ___.", o:["Educare","Scientia","Logos","Altrui"], a:0, topic:"General"},
+  {q:"Which fallacy involves jumping to a conclusion on insufficient evidence?", o:["Hasty Generalisation","False Cause","Division","Complex Question"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad Baculum is known as ___.", o:["Appeal to Force","Appeal to Pity","Appeal to Authority","Attacking the Person"], a:0, topic:"Fallacies"},
+  {q:"The school of thought that says anything pleasurable is worth good is ___.", o:["Hedonism","Altruism","Egoism","Empiricism"], a:0, topic:"Ethics"},
+  {q:"The Law of Identity states that A = ___.", o:["A","B","~A","0"], a:0, topic:"Logic"},
+  {q:"Reflective activities gave rise to the Stone Age and the invention of ___.", o:["Fire","Writing","Farming","Pottery"], a:0, topic:"General"},
+  {q:"All philosophical inquiries end with ___.", o:["Belief","Doubt","Evidence","Theory"], a:0, topic:"General"},
+  {q:"The theory of Altruism was introduced by ___.", o:["Auguste Comte","Aristotle","Plato","Joseph Butler"], a:0, topic:"Ethics"},
+  {q:"Argumentum ad Hominem is known as ___.", o:["Attacking the Person","Appeal to Force","Appeal to Pity","Appeal to Popular Prejudice"], a:0, topic:"Fallacies"},
+  {q:"Fallacy of ___ occurs when words are used ambiguously.", o:["Equivocation","Division","Composition","False Cause"], a:0, topic:"Fallacies"},
+  {q:"The norms of logic is ___.", o:["Correct Reasoning","Scientific Method","Critical Thinking","Conceptual Analysis"], a:0, topic:"Logic"},
+  {q:"Inductive method is conclusive. True or False?", o:["False","True"], a:0, topic:"Logic"},
+  {q:"Aristotle said man is a ___ animal.", o:["Political","Rational","Social","Moral"], a:0, topic:"General"},
+  {q:"The activity of critical thinking is an exercise in ___.", o:["Philosophic Enterprise","Scientific Inquiry","Cultural Analysis","Logical Proof"], a:0, topic:"General"},
+  {q:"Ethics is defined as the theoretical study of human ___.", o:["Conduct","Knowledge","Reality","Logic"], a:0, topic:"Ethics"},
+  {q:"Ludwig Wittgenstein championed which philosophical method?", o:["Analytic Method","Socratic Method","Phenomenological Method","Deductive Method"], a:0, topic:"Methods"},
+  {q:"Who is the father of Existentialism?", o:["Soren Kierkegaard","Edmund Husserl","Karl Marx","Auguste Comte"], a:0, topic:"Schools of Thought"},
+  {q:"Another name for premises is ___.", o:["Proposition","Conclusion","Inference","Argument"], a:0, topic:"Logic"},
+  {q:"Formal fallacies are also called ___.", o:["Non Sequitur","Ignoratio Elenchi","Ad Hominem","Ad Baculum"], a:0, topic:"Fallacies"},
+  {q:"The branch of philosophy that cuts across all other branches is ___.", o:["Epistemology","Ethics","Metaphysics","Logic"], a:0, topic:"General"},
+  {q:"Rational inquiry begins with ___.", o:["Doubt","Belief","Evidence","Observation"], a:0, topic:"General"},
+  {q:"Andronichus of Rhodes was whose editor?", o:["Aristotle","Plato","Socrates","Kant"], a:0, topic:"General"},
+  {q:"Two aspects of ethics are Normative Ethics and ___.", o:["Meta-Ethics","Applied Ethics","Practical Ethics","Social Ethics"], a:0, topic:"Ethics"},
+  {q:"The Emotivist school holds that moral judgments cannot be evaluated as ___.", o:["True or False","Right or Wrong","Good or Bad","Valid or Invalid"], a:0, topic:"Ethics"},
+  {q:"C.B. Okolo defined African philosophy as a path to a systematic coherent discovery and disclosure of the African as a being in the ___.", o:["African World","Modern World","Scientific World","Western World"], a:0, topic:"African Philosophy"},
+  {q:"Theism affirms that man is a creature of God endowed with an immortal ___.", o:["Soul","Body","Mind","Spirit"], a:0, topic:"Schools of Thought"},
+  {q:"Which type of statement uses the words 'if and only if'?", o:["Biconditional","Conditional","Disjunction","Conjunction"], a:0, topic:"Logic"},
+
+  // ─── SECTION B – Methods & Schools (from Test PDF) ───
+  {q:"Which method is the oldest in philosophy?", o:["Socratic Method","Deductive Method","Inductive Method","Existentialist Method"], a:0, topic:"Methods"},
+  {q:"Who introduced the deductive method to philosophy?", o:["Aristotle","Socrates","Plato","Descartes"], a:0, topic:"Methods"},
+  {q:"The Socratic method applies the art of debate by means of ___.", o:["Questions and Answers","Syllogism","Observation","Experimentation"], a:0, topic:"Methods"},
+  {q:"Which ancient philosopher likened himself to a midwife?", o:["Socrates","Aristotle","Plato","Thales"], a:0, topic:"Methods"},
+  {q:"A prominent philosopher who criticised the Socratic method is ___.", o:["John Locke","Hegel","Kant","Mill"], a:0, topic:"Methods"},
+  {q:"'All FUTA boys are intelligent. Kehinde is a FUTA boy. Therefore Kehinde is intelligent.' This is an example of which method?", o:["Deductive","Inductive","Socratic","Existentialist"], a:0, topic:"Methods"},
+  {q:"Not all deductive reasoning is of the Aristotelian type. True or False?", o:["True","False"], a:0, topic:"Methods"},
+  {q:"In deductive reasoning, the conclusion follows logically from the premises irrespective of the truth or falsity of the major premises. True or False?", o:["True","False"], a:0, topic:"Methods"},
+  {q:"Students of sciences are lazy. Students of Agric are lazy. Students of Computer are lazy. Therefore all FUTA students are lazy. This illustrates which method?", o:["Inductive","Deductive","Analytic","Phenomenological"], a:0, topic:"Methods"},
+  {q:"The inductive method can lead its users to the fallacy of ___.", o:["Hasty Generalisation","False Cause","Division","Equivocation"], a:0, topic:"Methods"},
+  {q:"The conclusions of deductive reasoning are only probable, not certain. True or False?", o:["False","True"], a:0, topic:"Methods"},
+  {q:"Which method holds the view that truth is subjective?", o:["Existentialist Method","Analytic Method","Deductive Method","Inductive Method"], a:0, topic:"Methods"},
+  {q:"Who championed the phenomenological method?", o:["Edmund Husserl","Ludwig Wittgenstein","Soren Kierkegaard","Karl Marx"], a:0, topic:"Methods"},
+  {q:"The method that was criticized for denying philosophy the opportunity of offering new knowledge is the ___ method.", o:["Analytic","Socratic","Inductive","Phenomenological"], a:0, topic:"Methods"},
+  {q:"The logical positivists are also referred to as ___.", o:["Vienna Circle","Oxford Circle","Berlin Circle","Frankfurt School"], a:0, topic:"Schools of Thought"},
+  {q:"'Tabula raza' means ___.", o:["Clean Slate","Blank Book","White Paper","Empty Mind"], a:0, topic:"General"},
+  {q:"The conclusions of inductive reasoning are only probable and not ___.", o:["Certain","True","Valid","Sound"], a:0, topic:"Methods"},
+  {q:"A hedonist is a ___ if he looks into actions themselves to see the one that will produce more pleasure over pain.", o:["Deontologist","Teleologist","Utilitarian","Egoist"], a:0, topic:"Ethics"},
+  {q:"A hedonist is a ___ if he looks forward only to the achievement of an action.", o:["Teleologist","Deontologist","Relativist","Existentialist"], a:0, topic:"Ethics"},
+  {q:"The moral theory that holds that one should always do what will promote his own greatest good is ___.", o:["Egoism","Altruism","Hedonism","Utilitarianism"], a:0, topic:"Ethics"},
+  {q:"A moral theory which claims that moral statements are not factual statements is ___.", o:["Emotivism","Existentialism","Relativism","Pragmatism"], a:0, topic:"Ethics"},
+  {q:"The proponent of Situation Ethics is ___.", o:["Joseph Fletcher","Auguste Comte","Joseph Butler","John Stuart Mill"], a:0, topic:"Ethics"},
+  {q:"'A man is answerable only to himself.' This belief is held by ___.", o:["Existentialism","Theism","Atheism","Egoism"], a:0, topic:"Schools of Thought"},
+  {q:"The theory that affirms the existence of God is ___.", o:["Theism","Atheism","Agnosticism","Materialism"], a:0, topic:"Schools of Thought"},
+  {q:"___ denies the existence of God.", o:["Atheism","Theism","Agnosticism","Existentialism"], a:0, topic:"Schools of Thought"},
+  {q:"The philosophical theory that holds that all knowledge is derived from experience is ___.", o:["Empiricism","Rationalism","Idealism","Pragmatism"], a:0, topic:"Epistemology"},
+  {q:"The metaphysical theory that asserts that only the mind and its ideas exist is ___.", o:["Idealism","Materialism","Realism","Empiricism"], a:0, topic:"Epistemology"},
+  {q:"The ethical theory that holds that pleasure is intrinsically good is called ___.", o:["Hedonism","Altruism","Egoism","Emotivism"], a:0, topic:"Ethics"},
+  {q:"Mill was concerned with ___ pleasure.", o:["Qualitative","Quantitative","Sensual","Physical"], a:0, topic:"Ethics"},
+  {q:"To Aristippus, the supreme good is the present pleasure of the ___.", o:["Body","Mind","Soul","Society"], a:0, topic:"Ethics"},
+  {q:"What theory is referred to by Joseph Butler as 'self-love'?", o:["Egoism","Altruism","Hedonism","Utilitarianism"], a:0, topic:"Ethics"},
+  {q:"Altruism is from the French word ___.", o:["Altrui","Altus","Alter","Altruis"], a:0, topic:"Ethics"},
+  {q:"Traditionally, philosophy is divided into ___ major branches.", o:["Three","Four","Five","Two"], a:0, topic:"General"},
+  {q:"The branch of philosophy that studies the nature of human knowledge is ___.", o:["Epistemology","Ethics","Metaphysics","Logic"], a:0, topic:"Epistemology"},
+  {q:"The branch of philosophy that searches for the ultimate nature of reality is ___.", o:["Metaphysics","Epistemology","Ethics","Logic"], a:0, topic:"General"},
+  {q:"Plato and Theodorous defined knowledge as ___.", o:["True Opinion","Justified Belief","Rational Thought","Verified Fact"], a:0, topic:"Epistemology"},
+  {q:"___ is the theory of those who think that certain knowledge is impossible.", o:["Skepticism","Relativism","Empiricism","Rationalism"], a:0, topic:"Epistemology"},
+  {q:"Materialism is a doctrine that tends to reduce all reality to ___.", o:["Matter","Mind","Spirit","Energy"], a:0, topic:"General"},
+  {q:"The ___ conceives ethics as the logical study of the language of morals.", o:["Analytic School","Existentialist School","Empiricist School","Rationalist School"], a:0, topic:"Ethics"},
+  {q:"African philosophy can be defined as a critical reflection on the African and his ___.", o:["Experience of Reality","Cultural Heritage","Scientific Knowledge","Political System"], a:0, topic:"African Philosophy"},
+
+  // ─── SECTION C – Statements & Logic (from Test PDF) ───
+  {q:"Which of the following is NOT a statement?", o:["O my God!","She is unhappy","Kade provoked her","Dupe fights"], a:0, topic:"Logic"},
+  {q:"Which of the following is NOT a statement?", o:["Please help!","He is on his way","The car perished","Shade writes"], a:0, topic:"Logic"},
+  {q:"Which of the following is NOT a statement?", o:["Are politicians liars?","He is popular","Obasanjo won the election","Obasanjo rigged the election"], a:0, topic:"Logic"},
+  {q:"Which of the following is NOT a statement?", o:["Are you mad?","The colour is red","It is badly painted","I am a good artist"], a:0, topic:"Logic"},
+  {q:"One of these is the odd one out (i.e., IS a valid statement type, not a non-statement):", o:["Proposition","Exclamation","Question","Command"], a:0, topic:"Logic"},
+  {q:"A major difference between a sentence and a statement is that ___.", o:["Statements carry truth value","Sentences are longer","Sentences end with terminals","None of the above"], a:0, topic:"Logic"},
+  {q:"Premises are propositions that ___.", o:["Provide support for other propositions","Are always true","Are conclusions","Are exclamations"], a:0, topic:"Logic"},
+  {q:"Deductive arguments are evaluated on ___.", o:["Validity and Soundness","Probability only","Truth value only","Strength"], a:0, topic:"Logic"},
+  {q:"An inductive argument is evaluated on ___.", o:["Probability","Validity","Soundness","Truth"], a:0, topic:"Logic"},
+  {q:"An argument is sound if it is ___.", o:["Valid and all premises are true","Valid only","True only","Probable"], a:0, topic:"Logic"},
+  {q:"An argument is valid if ___.", o:["It would be unreasonable to believe premises and not the conclusion","All premises are true","The conclusion is certain","It is probable"], a:0, topic:"Logic"},
+  {q:"An argument is invalid if ___.", o:["It is possible to accept premises and reject the conclusion","All premises are false","The conclusion follows","It is improbable"], a:0, topic:"Logic"},
+  {q:"There are how many types of arguments?", o:["2","3","4","5"], a:0, topic:"Logic"},
+  {q:"Logic is a ___.", o:["Formal Science","Natural Science","Thinking Science","Empirical Science"], a:0, topic:"Logic"},
+  {q:"Non sequitur literally means ___.", o:["It does not follow","It is not possible","It is not true","It does not connect"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad Baculum is the Latin name for the fallacy of ___.", o:["Appeal to Force","Appeal to Ignorance","Appeal to Pity","Appeal to Authority"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad Ignorantiam is the Latin name for the fallacy of ___.", o:["Appeal to Ignorance","Appeal to Pity","Appeal to Force","Appeal to Authority"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad misericordiam is the Latin name for the fallacy of ___.", o:["Appeal to Pity","Appeal to Force","Appeal to Misery","Appeal to Authority"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad verecundiam is the Latin name for the fallacy of ___.", o:["Appeal to Authority","Appeal to Force","Appeal to Pity","Appeal to Ignorance"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad Populum is the Latin name for the fallacy of ___.", o:["Appeal to Popular Prejudice","Appeal to Population","Appeal to Popularity","Appeal to People"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad Hominem is the Latin name for the fallacy of ___.", o:["Attacking the Person","Appeal to Authority","Appeal to Pity","Appeal to Force"], a:0, topic:"Fallacies"},
+  {q:"Argumentum ad Hominem can be abusive or ___.", o:["Circumstantial","Conditional","Provincial","Universal"], a:0, topic:"Fallacies"},
+  {q:"Fallacies of relevance are also known as ___.", o:["Ignoratio Elenchi","Non Sequitur","Ad Hominem","Ad Baculum"], a:0, topic:"Fallacies"},
+  {q:"Formal fallacies violate the rule of ___.", o:["Modus Ponens","Modus Vivendi","Modus Marana","Hypothetical Syllogism"], a:0, topic:"Fallacies"},
+  {q:"Letters ___ are logical variables.", o:["p–z","a–m","A–F","B–O"], a:0, topic:"Logic"},
+  {q:"The law of ___ is a law of thought that states A=A.", o:["Identity","Contradiction","Excluded Middle","Non-Sequitur"], a:0, topic:"Logic"},
+  {q:"The law of ___ is a law of thought that states no proposition can be true and false at the same time.", o:["Contradiction","Identity","Excluded Middle","Inference"], a:0, topic:"Logic"},
+  {q:"Another name for Biconditional is ___.", o:["If and Only If","If Then","Either Or","Not And"], a:0, topic:"Logic"},
+  {q:"Conjunction is true only when ___.", o:["Both conjuncts are true","Only one conjunct is true","Both conjuncts are false","The antecedent is true"], a:0, topic:"Logic"},
+  {q:"Inclusive disjunction (pvq) is false when ___.", o:["Both disjuncts are false","Both are true","The first is false","The second is true"], a:0, topic:"Logic"},
+  {q:"The tilde (~) is the negation sign. Another name for it is ___.", o:["Tilde","Horseshoe","Vel","Dot"], a:0, topic:"Logic"},
+  {q:"The vel (v) is a symbol for ___.", o:["Disjunction","Conjunction","Negation","Conditional"], a:0, topic:"Logic"},
+  {q:"The horseshoe (⊃) is the symbol of a ___.", o:["Conditional","Biconditional","Conjunction","Disjunction"], a:0, topic:"Logic"},
+  {q:"The Modus Tollens rule holds that from a conditional and the negation of its consequent, we can validly affirm the negation of its ___.", o:["Antecedent","Consequent","Premise","Conclusion"], a:0, topic:"Logic"},
+  {q:"When a proposition is false, its negation will be ___.", o:["True","False","Undetermined","Invalid"], a:0, topic:"Logic"},
+  {q:"A proposition that is neither true nor false violates the law of ___.", o:["Excluded Middle","Identity","Contradiction","Non-Sequitur"], a:0, topic:"Logic"},
+  {q:"The laws of thought were identified by ___.", o:["Aristotle","Plato","Socrates","John Locke"], a:0, topic:"Logic"},
+  {q:"'All birds have wings. The sparrow is a bird. Therefore the sparrow has wings.' This argument is ___.", o:["Valid and Sound","Invalid","Unsound","Inductive"], a:0, topic:"Logic"},
+
+  // ─── SECTION D – Applied Fallacies ───
+  {q:"'Your dead step-mother who appeared to you in your dream is the cause of your losing your job.' This is a fallacy of ___.", o:["False Cause","Hasty Generalisation","Equivocation","Division"], a:0, topic:"Fallacies"},
+  {q:"'All students must participate in environmental sanitation. Any student found absent will be ejected from halls of residence.' This is an appeal to ___.", o:["Force","Authority","Pity","Ignorance"], a:0, topic:"Fallacies"},
+  {q:"'Since no one has proved any FUTA student has HIV/AIDS, FUTA is an HIV-free university.' This is an appeal to ___.", o:["Ignorance","Authority","Popular Prejudice","Pity"], a:0, topic:"Fallacies"},
+  {q:"'If you do not buy this product, my sick mother and eleven kids will have nothing to eat.' This is an appeal to ___.", o:["Pity","Force","Authority","Ignorance"], a:0, topic:"Fallacies"},
+  {q:"'My grandmother is always right. Since she said Sola looks like an HIV patient, I better not marry her.' This is an appeal to ___.", o:["Authority","Popular Prejudice","Pity","Force"], a:0, topic:"Fallacies"},
+  {q:"'I expect everybody to vacate these premises since the prophetess predicted the building will collapse in 24 hours.' This is an appeal to ___.", o:["Authority","Force","Pity","Ignorance"], a:0, topic:"Fallacies"},
+  {q:"'Your children must be strange. All children I know like to eat noodles.' This is an appeal to ___.", o:["Popular Prejudice","Force","Authority","Pity"], a:0, topic:"Fallacies"},
+  {q:"'No student should obey the SUG President's directive because he has mouth odour.' This is a fallacy of ___.", o:["Attacking the Person","False Cause","Hasty Generalisation","Division"], a:0, topic:"Fallacies"},
+  {q:"'FUTA is a neat campus. How then do you return from the teaching farm with dirty clothes?' This is a fallacy of ___.", o:["Division","Composition","Equivocation","False Cause"], a:0, topic:"Fallacies"},
+  {q:"'The literary and debating unit is formed by the best students from each class. Therefore the unit is the best.' This is a fallacy of ___.", o:["Composition","Division","Equivocation","Hasty Generalisation"], a:0, topic:"Fallacies"},
+  {q:"'Has your father finished spending the money he embezzled while in public office?' This is a fallacy of ___.", o:["Complex Question","Attacking the Person","False Cause","Division"], a:0, topic:"Fallacies"},
+  {q:"When the character of the person presenting an argument is attacked, argumentum ad Hominem is of which type?", o:["Abusive","Circumstantial","Provincial","Universal"], a:0, topic:"Fallacies"},
+  {q:"When the person's situation makes it hard for them to be sincere, argumentum ad Hominem is of which type?", o:["Circumstantial","Abusive","Consequential","General"], a:0, topic:"Fallacies"},
+  {q:"A syllogistic argument has ___ premises.", o:["Two","One","Three","Four"], a:0, topic:"Logic"},
+  {q:"A syllogistic argument has ___ conclusion.", o:["One","Two","Three","None"], a:0, topic:"Logic"},
+  {q:"How many laws of thought are there?", o:["Three","Two","Four","Five"], a:0, topic:"Logic"},
+
+  // ─── SECTION E – Philosophy, Science & Technology ───
+  {q:"The quotation 'Since long ago, mankind has tried to understand nature for reasons other than making life easier…' is attributed to ___.", o:["Fadahunsi (1995)","Omoregbe (1990)","Okponavibo (2002)","Ali (1999)"], a:0, topic:"General"},
+  {q:"'Economics and technology have no meaning except from man for whom they should serve.' Who said this?", o:["Pope Paul VI (1967)","Hospers (2000)","Nwoko (1992)","Vdiodem (1991)"], a:0, topic:"General"},
+  {q:"What makes a leader a successful leader among all other factors?", o:["Required morality","Technological knowledge","Cultural understanding","Geographical environment"], a:0, topic:"General"},
+  {q:"Good ethical orientation leads to ___.", o:["Productive ideas","Good knowledge of technology","Good knowledge of culture","None of the above"], a:0, topic:"Ethics"},
+  {q:"Technological transformation of a nation is made possible by ___.", o:["Discoveries and inventions","Geographical knowledge","Historical understanding","Social ideas"], a:0, topic:"General"},
+  {q:"The discovery of fire and the Stone Age came through ___.", o:["Reflective activities of early philosophers and technologists","Mathematical knowledge","Biological discovery","Scientific experiment"], a:0, topic:"General"},
+  {q:"Philosophy has a wide and limitless range of definitions because ___.", o:["Man's thinking ability is limitless","It is the science of all sciences","Philosophy deals with reflective activity","All of the above"], a:0, topic:"General"},
+  {q:"Technology by definition means ___.", o:["Skill and technique","Critical reflection","Rational inquiry","Integration of knowledge"], a:0, topic:"General"},
+  {q:"The means by which a nation can speedily make progress is by ___.", o:["Appropriate technology","Borrowed technology","Transferred technology","Imitation technology"], a:0, topic:"General"},
+  {q:"Science is derived from the Latin word ___ meaning knowledge.", o:["Scientia","Educare","Logos","Altrui"], a:0, topic:"General"},
+  {q:"Biomedical technology has been organised into ___ groups.", o:["Three","Two","Four","Five"], a:0, topic:"General"},
+  {q:"Formal science includes ___.", o:["Mathematics, Geometry and Statistics","Chemistry, Biology and Physics","Economics and Political Science","History, Drama and Languages"], a:0, topic:"General"},
+  {q:"Empirical science includes ___.", o:["Chemistry, Biology and Physics","Mathematics, Geometry and Statistics","Economics and Political Science","Poetry, Drama and Languages"], a:0, topic:"General"},
+
+  // ─── ADDITIONAL THEORY QUESTIONS (from Summary PDF) ───
+  {q:"According to Omoregbe (1990), philosophy is the ___ of wisdom.", o:["Love","Pursuit","Science","Foundation"], a:0, topic:"General"},
+  {q:"The word Epistemology is derived from the Greek word 'episteme' meaning ___ and 'logos' meaning theory.", o:["Knowledge","Being","Reality","Truth"], a:0, topic:"Epistemology"},
+  {q:"Idealism is a metaphysical theory that holds only ___ and its ideas exist.", o:["Mind","Matter","Spirit","Soul"], a:0, topic:"Epistemology"},
+  {q:"Logical Positivism is represented by a group of philosophers known as ___.", o:["Vienna Circle","Berlin Circle","Oxford Circle","Frankfurt School"], a:0, topic:"Schools of Thought"},
+  {q:"Marxism is a social and political theory developed by ___.", o:["Karl Marx","Auguste Comte","Hegel","Lenin"], a:0, topic:"Schools of Thought"},
+  {q:"Phenomenalism is the theory of knowledge that objects are permanent possibilities of ___.", o:["Sensations","Ideas","Matter","Reality"], a:0, topic:"Epistemology"},
+  {q:"Deductive argument involves reasoning that attempts to establish ___ inferences.", o:["Conclusive","Probable","Inductive","Informal"], a:0, topic:"Logic"},
+  {q:"An inductive argument is valid: True or False?", o:["False – inductive arguments are evaluated by probability not validity","True – all arguments have validity"], a:0, topic:"Logic"},
+  {q:"A valid argument is one where it would be unreasonable to believe the premises and NOT believe the ___.", o:["Conclusion","Premise","Evidence","Fact"], a:0, topic:"Logic"},
+  {q:"A sound argument is one that is valid AND all the premises are ___.", o:["True","Probable","Sound","Relevant"], a:0, topic:"Logic"},
+  {q:"Symbolic logic uses special ___ to represent propositions.", o:["Symbols","Words","Numbers","Diagrams"], a:0, topic:"Logic"},
+  {q:"A conjunction (p·q) is true when ___.", o:["Both conjuncts are true","Only one is true","Both are false","The first is true"], a:0, topic:"Logic"},
+  {q:"Inclusive disjunction (pvq) is false only when ___.", o:["Both disjuncts are false","Both are true","First is true","Second is false"], a:0, topic:"Logic"},
+  {q:"The conditional (p⊃q) is false only when ___.", o:["The antecedent is true and consequent is false","Both are true","Both are false","Antecedent is false"], a:0, topic:"Logic"},
+  {q:"Biconditional (p≡q) is true when the component propositions are ___.", o:["Alike (both true or both false)","Both true only","Both false only","Different"], a:0, topic:"Logic"},
+  {q:"Modus Ponens is a law of ___.", o:["Inference","Identity","Contradiction","Excluded Middle"], a:0, topic:"Logic"},
+  {q:"The law of excluded middle states that any proposition must be either ___ at the same time.", o:["True or False","True and False","Valid or Invalid","Sound or Unsound"], a:0, topic:"Logic"},
+  {q:"African logic deals with the application of logic to ___.", o:["African culture and social discourse","Western philosophy","Scientific method","Mathematical reasoning"], a:0, topic:"African Philosophy"},
+  {q:"African metaphysics is the thinking on reality which is predominantly ___.", o:["African","Western","Eastern","Universal"], a:0, topic:"African Philosophy"},
+  {q:"African aesthetics is the study of ideal forms of ___.", o:["Beauty","Reality","Knowledge","Ethics"], a:0, topic:"African Philosophy"},
+  {q:"The subject matter of African philosophy is the African and ___.", o:["His world","His history","His culture","His language"], a:0, topic:"African Philosophy"},
+  {q:"Studying African philosophy helps to free us from ___.", o:["Unsubstantiated prejudices and superstitious beliefs","Scientific knowledge","Modern ideas","Western influence"], a:0, topic:"African Philosophy"},
+  {q:"Gbadegesin (1991) categorises African philosophy into ___ ideas.", o:["Four","Three","Five","Two"], a:0, topic:"African Philosophy"},
+  {q:"Utilitarianism holds that the morality of an act consists of its ___ in serving as means to some end.", o:["Utility","Pleasure","Virtue","Intention"], a:0, topic:"Ethics"},
+  {q:"Situation Ethics holds that the goodness or badness of an action depends on the ___ in which it is performed.", o:["Situation","Intention","Outcome","Law"], a:0, topic:"Ethics"},
+  {q:"Pragmatism states that the truth of a belief is a function of its ___.", o:["Utility","Rationality","Evidence","Sensation"], a:0, topic:"Epistemology"},
+  {q:"Rationalism holds that knowledge is reached through ___ from first principles.", o:["Reasoning","Experience","Sensation","Observation"], a:0, topic:"Epistemology"},
+  {q:"Realism is the theory that the world is real as it is presented to us in ___.", o:["Experience","Reason","Mind","Idea"], a:0, topic:"Epistemology"},
+  {q:"Naïve Realism shows that physical objects are real as they appear to ___.", o:["Sense","Reason","Mind","Theory"], a:0, topic:"Epistemology"},
+  {q:"Individualism is a philosophical doctrine that holds individuals have rights, property and ___ which society should protect.", o:["Freedom","Power","Wealth","Status"], a:0, topic:"Schools of Thought"},
+  {q:"Science uses ___ and experiment to arrive at conclusions.", o:["Observation","Reasoning","Belief","Authority"], a:0, topic:"General"},
+  {q:"The relationship between Metaphysics and Epistemology includes ___.", o:["Idealism and Materialism","Rationalism and Empiricism","Logic and Ethics","Altruism and Egoism"], a:0, topic:"General"},
+  {q:"There is Metaphysics in Epistemology and there is Epistemology in Metaphysics. True or False?", o:["True","False"], a:0, topic:"General"},
+  {q:"The intuitive thought in phenomenological method refers to the ___.", o:["Given","Known","Assumed","Inferred"], a:0, topic:"Methods"},
+  {q:"The intuitive thought in phenomenological method requires a ___ fold reduction.", o:["Three","Two","Four","Five"], a:0, topic:"Methods"},
+  {q:"Philosophy is worldwide. True or False?", o:["True","False"], a:0, topic:"General"},
+  {q:"Etymologically, philosophy means ___.", o:["Love of Wisdom","Study of Reality","Science of Knowledge","Search for Truth"], a:0, topic:"General"},
+  {q:"According to Epicurus, philosophy is an activity that secures a ___ life through question and answer.", o:["Happy","Moral","Rational","Peaceful"], a:0, topic:"General"},
+  {q:"Philosophical problems are ___ in nature.", o:["Abstract","Concrete","Practical","Empirical"], a:0, topic:"General"},
+  {q:"One approach to philosophical problems is ___ thinking.", o:["Critical","Scientific","Analytical","Mathematical"], a:0, topic:"General"},
+  {q:"C.B. Okolo said African Aesthetics opens the door to self-knowledge and hence ___.", o:["Self-development","Self-reliance","Self-awareness","Self-confidence"], a:0, topic:"African Philosophy"},
+  {q:"African philosophy must not neglect the ___ role of philosophy in the life of men and society.", o:["Moral and ethical","Political and social","Scientific and technical","Logical and analytical"], a:0, topic:"African Philosophy"},
+  {q:"The portrayal of people's worldview, beliefs and values indicate their ___ of reality.", o:["Perception","Knowledge","Science","Logic"], a:0, topic:"African Philosophy"},
+  {q:"Plato, Aristotle and Aquinas call philosophy the ___ of science.", o:["Science","Logic","Method","Branch"], a:0, topic:"General"},
+  {q:"Philosophical problems are concerned with searching for answers to ultimate questions of ___.", o:["Existence","Daily life","Practical matters","Scientific facts"], a:0, topic:"General"},
+  {q:"Philosophical problems cannot be tackled through ___.", o:["Accumulation of facts","Reflective reasoning","Explanation of how things are","Interrogation of ideas"], a:0, topic:"General"},
+  {q:"Egoism promotes someone's greatest ___. Joseph Butler called it 'self-love'.", o:["Goal","Pleasure","Duty","Virtue"], a:0, topic:"Ethics"},
+  {q:"Altruism is the true bedrock of ___.", o:["Morality","Knowledge","Reality","Logic"], a:0, topic:"Ethics"},
+  {q:"The foundation of egoism is ___.", o:["Human psychology","Human reason","Cultural norms","Natural law"], a:0, topic:"Ethics"},
+  {q:"According to Momoh (1985), the spirit or vital force is primordial in the African conception of ___.", o:["Reality","Knowledge","Ethics","Beauty"], a:0, topic:"African Philosophy"},
+  {q:"Certainty, Objectivity, Absolute and Reliability are all epistemic claims. True or False?", o:["True","False"], a:0, topic:"Epistemology"},
+  {q:"For X to claim to know P, X must be ___ that P is true.", o:["Justified","Certain","Observant","Rational"], a:0, topic:"Epistemology"},
+  {q:"Metaphysics studies those things that are ___ nature.", o:["Beyond","Part of","Within","Against"], a:0, topic:"General"},
+  {q:"To the idealist, what is real is what constitutes ___ in the mind.", o:["Ideas","Matter","Sensations","Objects"], a:0, topic:"General"},
+  {q:"Physics studies nature but Metaphysics studies those things that are ___ nature.", o:["Beyond","Below","Inside","Equal to"], a:0, topic:"General"},
+];
+
+// Total available
+document.getElementById('totalQCount').textContent = QUESTIONS.length;
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+let quiz = [];
+let idx = 0;
+let answers = [];
+let timerMode = 'none';
+let timerVal = 0;
+let timerInterval = null;
+let instantFb = true;
+let shuffleAnswers = true;
+let optionMap = []; // per-question option mapping
+
+/* ═══════════════════════════════════════════════════
+   SHUFFLE UTILITY
+═══════════════════════════════════════════════════ */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ═══════════════════════════════════════════════════
+   START QUIZ
+═══════════════════════════════════════════════════ */
+function startQuiz() {
+  const num = Math.min(Math.max(parseInt(document.getElementById('numQ').value) || 40, 10), QUESTIONS.length);
+  timerMode = document.querySelector('input[name=timer]:checked').value;
+  instantFb = document.getElementById('instantFb').checked;
+  shuffleAnswers = document.getElementById('shuffleA').checked;
+  const shuffleQs = document.getElementById('shuffleQ').checked;
+
+  let pool = [...QUESTIONS];
+  if (shuffleQs) pool = shuffle(pool);
+  quiz = pool.slice(0, num);
+
+  // Build option mappings
+  optionMap = quiz.map((q, qi) => {
+    if (!shuffleAnswers) return q.o.map((_, i) => i);
+    const indices = q.o.map((_, i) => i);
+    const shuffled = shuffle(indices);
+    return shuffled; // shuffled[displayPosition] = originalIndex
+  });
+
+  answers = new Array(quiz.length).fill(null);
+  idx = 0;
+
+  document.getElementById('qTotal').textContent = quiz.length;
+
+  // Timer setup
+  const timerBadge = document.getElementById('timerBadge');
+  if (timerMode === 'none') {
+    timerBadge.style.display = 'none';
+  } else {
+    timerBadge.style.display = 'block';
+    if (timerMode === 'total') {
+      timerVal = 40 * 60;
+      startTotalTimer();
+    } else {
+      timerVal = 30;
+      startPerTimer();
+    }
+  }
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function startTotalTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timerVal--;
+    updateTimerDisplay();
+    if (timerVal <= 0) { clearInterval(timerInterval); endQuiz(); }
+  }, 1000);
+}
+
+function startPerTimer() {
+  clearInterval(timerInterval);
+  timerVal = 30;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerVal--;
+    updateTimerDisplay();
+    if (timerVal <= 0) {
+      clearInterval(timerInterval);
+      // Auto-advance
+      if (idx < quiz.length - 1) { idx++; timerVal = 30; renderQuestion(); startPerTimer(); }
+      else endQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const badge = document.getElementById('timerBadge');
+  const m = Math.floor(timerVal / 60);
+  const s = timerVal % 60;
+  badge.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  badge.classList.toggle('warning', timerVal <= 10);
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDER QUESTION
+═══════════════════════════════════════════════════ */
+function renderQuestion() {
+  const q = quiz[idx];
+  const map = optionMap[idx]; // map[displayPos] = originalIndex
+  document.getElementById('qNum').textContent = idx + 1;
+  document.getElementById('qMeta').textContent = `${q.topic} · Question ${idx + 1} of ${quiz.length}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const pct = ((idx) / quiz.length * 100).toFixed(1);
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+  const letters = ['A','B','C','D','E'];
+
+  map.forEach((origIdx, displayPos) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.orig = origIdx;
+
+    const letterSpan = document.createElement('span');
+    letterSpan.className = 'opt-letter';
+    letterSpan.textContent = letters[displayPos];
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = q.o[origIdx];
+
+    btn.appendChild(letterSpan);
+    btn.appendChild(textSpan);
+
+    // Restore previous answer state
+    const prevAnswerOrig = answers[idx];
+    if (prevAnswerOrig !== null) {
+      btn.disabled = true;
+      if (origIdx === prevAnswerOrig) {
+        btn.classList.add(prevAnswerOrig === q.a ? 'correct' : 'wrong');
+        btn.classList.add('selected');
+      } else if (origIdx === q.a && instantFb) {
+        btn.classList.add('correct');
+      }
+    } else {
+      btn.onclick = () => selectOption(origIdx);
+    }
+    wrap.appendChild(btn);
+  });
+
+  // Restore feedback
+  const fb = document.getElementById('feedbackBox');
+  if (answers[idx] !== null && instantFb) {
+    showFeedback(answers[idx] === quiz[idx].a);
+  } else {
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+  }
+
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').textContent = idx === quiz.length - 1 ? 'Finish' : 'Next →';
+}
+
+function selectOption(origIdx) {
+  if (answers[idx] !== null) return;
+  answers[idx] = origIdx;
+  const q = quiz[idx];
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(btn => {
+    btn.disabled = true;
+    const o = parseInt(btn.dataset.orig);
+    if (o === origIdx) {
+      btn.classList.add(origIdx === q.a ? 'correct' : 'wrong');
+      btn.classList.add('selected');
+    } else if (o === q.a && instantFb) {
+      btn.classList.add('correct');
+    }
+  });
+
+  if (instantFb) showFeedback(origIdx === q.a);
+
+  // Per-question timer reset on answer
+  if (timerMode === 'per') { clearInterval(timerInterval); }
+}
+
+function showFeedback(correct) {
+  const fb = document.getElementById('feedbackBox');
+  fb.className = `feedback-box show ${correct ? 'correct-fb' : 'wrong-fb'}`;
+  fb.textContent = correct ? '✓ Correct!' : `✗ The correct answer is: "${quiz[idx].o[quiz[idx].a]}"`;
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function navigate(dir) {
+  idx += dir;
+  if (idx < 0) { idx = 0; return; }
+  if (idx >= quiz.length) { endQuiz(); return; }
+  if (timerMode === 'per') startPerTimer();
+  renderQuestion();
+}
+
+function confirmEnd() {
+  if (confirm('End the quiz now and see your results?')) endQuiz();
+}
+
+/* ═══════════════════════════════════════════════════
+   END QUIZ / RESULTS
+═══════════════════════════════════════════════════ */
+function endQuiz() {
+  clearInterval(timerInterval);
+
+  let correct = 0, wrong = 0, skipped = 0;
+  quiz.forEach((q, i) => {
+    if (answers[i] === null) skipped++;
+    else if (answers[i] === q.a) correct++;
+    else wrong++;
+  });
+
+  const total = quiz.length;
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('scoreRing').style.setProperty('--pct', pct + '%');
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rSkipped').textContent = skipped;
+
+  let grade, msg;
+  if (pct >= 70) { grade = 'Excellent!'; msg = 'Outstanding performance! You clearly know your GNS 106.'; }
+  else if (pct >= 50) { grade = 'Good Effort'; msg = 'You passed! A bit more revision will push you higher.'; }
+  else if (pct >= 40) { grade = 'Keep Studying'; msg = 'You\'re close — review the topics you missed and try again.'; }
+  else { grade = 'More Practice Needed'; msg = 'Don\'t give up! Review the summary notes and take the quiz again.'; }
+
+  document.getElementById('resultsGrade').textContent = grade;
+  document.getElementById('resultsMsg').textContent = `${pct}% — ${correct} correct out of ${total}. ${msg}`;
+
+  showScreen('results');
+}
+
+/* ═══════════════════════════════════════════════════
+   REVIEW
+═══════════════════════════════════════════════════ */
+function goReview() {
+  const body = document.getElementById('reviewBody');
+  body.innerHTML = '';
+  quiz.forEach((q, i) => {
+    const userAns = answers[i];
+    const correct = userAns === q.a;
+    const skipped = userAns === null;
+    const div = document.createElement('div');
+    div.className = `review-item ${skipped ? '' : correct ? 'r-correct' : 'r-wrong'}`;
+
+    div.innerHTML = `
+      <div class="review-q"><strong>Q${i+1}.</strong> ${q.q}</div>
+      <div class="review-ans" style="color:${skipped?'#888':correct?'var(--correct)':'var(--wrong)'}">
+        ${skipped ? '<span>Skipped</span>' : `Your answer: <span>${q.o[userAns]}</span>`}
+      </div>
+      ${!correct ? `<div class="review-ans" style="color:var(--correct)">Correct answer: <span>${q.o[q.a]}</span></div>` : ''}
+      <div class="review-ans" style="color:#888;font-size:.8rem;margin-top:.3rem;">Topic: ${q.topic}</div>
+    `;
+    body.appendChild(div);
+  });
+  showScreen('review');
+}
+
+function goResults() { showScreen('results'); }
+function goWelcome() { clearInterval(timerInterval); showScreen('welcome'); }
+
+/* ═══════════════════════════════════════════════════
+   SCREEN SWITCHING
+═══════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
